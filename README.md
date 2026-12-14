@@ -33,6 +33,12 @@ An API key without subscription windows is reported as no data.
 
 ## Install
 
+Download [de.janemmel.kiverbrauch.streamDeckPlugin](https://github.com/jemmel/kiverbrauch/releases/download/v1.0.0/de.janemmel.kiverbrauch.streamDeckPlugin) and open it. Stream Deck installs the plugin.
+
+Restart the Stream Deck app. The actions are in the category **AI**.
+
+## From source
+
 The folder must be named `de.janemmel.kiverbrauch.sdPlugin`.
 
 ```powershell
@@ -41,7 +47,7 @@ cd "$env:APPDATA\Elgato\StreamDeck\Plugins\de.janemmel.kiverbrauch.sdPlugin"
 pnpm install
 ```
 
-Restart the Stream Deck app. The actions are in the category **AI**.
+Restart the Stream Deck app.
 
 ## Language
 
