@@ -1,0 +1,17 @@
+{
+  "name": "de.janemmel.kiverbrauch.sdplugin",
+  "version": "1.0.0",
+  "license": "CC0-1.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Stream Deck plugin: logo and usage limits for Claude, ChatGPT, Grok, and agy",
+  "scripts": {
+    "claude": "node bin/sources.js claude",
+    "chatgpt": "node bin/sources.js chatgpt",
+    "grok": "node bin/sources.js grok",
+    "agy": "node bin/sources.js agy"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  }
+}

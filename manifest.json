@@ -1,0 +1,35 @@
+{
+  "UUID": "de.janemmel.kiverbrauch",
+  "Name": "AI usage",
+  "Version": "1.0.0.0",
+  "Author": "Jan",
+  "Description": "Shows the logo and used limit of Claude, ChatGPT, Grok, and agy (Antigravity).",
+  "Icon": "imgs/plugin",
+  "Category": "AI",
+  "CategoryIcon": "imgs/category",
+  "CodePath": "bin/plugin.js",
+  "Nodejs": { "Version": "20", "Debug": "disabled" },
+  "SDKVersion": 2,
+  "Software": { "MinimumVersion": "6.5" },
+  "OS": [{ "Platform": "windows", "MinimumVersion": "10" }],
+  "Actions": [
+    {
+      "UUID": "de.janemmel.kiverbrauch.logo",
+      "Name": "Provider logo",
+      "Icon": "imgs/action-logo",
+      "Tooltip": "Shows the logo of Claude, ChatGPT, Grok, or agy. Press to refresh usage.",
+      "PropertyInspectorPath": "pi/index.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/key-logo", "TitleAlignment": "bottom", "FontSize": "12", "ShowTitle": true }]
+    },
+    {
+      "UUID": "de.janemmel.kiverbrauch.usage",
+      "Name": "Usage",
+      "Icon": "imgs/action-usage",
+      "Tooltip": "Shows how much of the usage limit is used (5 hours / week). Press to refresh.",
+      "PropertyInspectorPath": "pi/index.html",
+      "Controllers": ["Keypad"],
+      "States": [{ "Image": "imgs/key-usage", "ShowTitle": false }]
+    }
+  ]
+}
