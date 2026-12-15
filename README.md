@@ -14,7 +14,7 @@ Press either key to refresh that provider at once.
 
 A usage key is queried only while it is on screen. Keys for the same provider share one request. Claude is checked every 2 minutes. ChatGPT, Grok, and agy are checked every 5 minutes.
 
-In the property inspector you pick the provider. On a usage key you also pick the window (5 hours, week, or both). For agy you pick Gemini, or Claude and GPT. Grok has a weekly limit only.
+In the property inspector you pick the provider. On a usage key you also pick the window (5 hours, week, or both). For agy you pick Gemini, or Claude and GPT. Grok shows the one period from `grok usage`, a week on current plans.
 
 To use your own mark, add `logos/claude.svg`, `logos/chatgpt.svg`, `logos/grok.svg`, or `logos/agy.svg` in the plugin folder. PNG works too.
 
@@ -26,14 +26,14 @@ Each provider is read with the sign-in that tool already has. This plugin stores
 | --- | --- | --- |
 | Claude | [Claude Code](https://code.claude.com) | The same report as `/usage` |
 | ChatGPT | [Codex CLI](https://github.com/openai/codex), with a ChatGPT subscription | The same windows as `/status` |
-| Grok | [Grok CLI](https://x.ai/cli) | The current billing period |
+| Grok | [Grok CLI](https://x.ai/cli) | The plan limit from `grok usage` |
 | agy | [Antigravity CLI](https://antigravity.google/docs/cli/install) | `agy -p /quota` |
 
-An API key without subscription windows is reported as no data.
+An API key without subscription windows is reported as no data. `grok usage` needs the Grok CLI's background service.
 
 ## Install
 
-Download [de.janemmel.kiverbrauch.streamDeckPlugin](https://github.com/jemmel/kiverbrauch/releases/download/v1.0.0/de.janemmel.kiverbrauch.streamDeckPlugin) and open it. Stream Deck installs the plugin.
+Download [de.janemmel.kiverbrauch.streamDeckPlugin](https://github.com/jemmel/kiverbrauch/releases/download/v1.0.1/de.janemmel.kiverbrauch.streamDeckPlugin) and open it. Stream Deck installs the plugin.
 
 Restart the Stream Deck app. The actions are in the category **AI**.
 

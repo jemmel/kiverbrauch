@@ -115,8 +115,7 @@ function codexRpcError(message) {
   return fail(lines("short.error"), t("chatgpt.error", { text: m.slice(0, 300) }));
 }
 
-// Same exchange as acp(), but the Codex CLI protocol:
-// no jsonrpc field, and an "initialized" notification after initialize.
+// Codex CLI protocol: no jsonrpc field, and an "initialized" notification after initialize.
 function codexRpc(file) {
   return new Promise((resolve, reject) => {
     let p;
@@ -197,65 +196,46 @@ async function chatgpt() {
   return { windows, plan: chatgptPlan(limits.planType) };
 }
 
-// --- Grok: start the Grok CLI as an ACP server (JSON-RPC over stdin/stdout)
-// and call its _x.ai/billing extension. That is what /usage reads in the TUI.
-// "grok usage" on the command line only works with Grok's background service.
+// --- Grok: "grok usage --json" prints the plan limit. It needs Grok's
+// background service. usedPercent is missing at the start of a period, while
+// nothing has been used yet. That is 0%, not an error: otherwise the key
+// would keep the previous period and show it as stale.
 
-function acp(file, method) {
-  return new Promise((resolve, reject) => {
-    let p;
-    try { p = spawn(file, ["agent", "stdio"], { windowsHide: true, cwd: TEMP }); } catch (e) { return reject(e); }
-    let rest = "", done = false;
-    const finish = (err, value) => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      p.stdin.end();
-      setTimeout(() => p.kill(), 2000);
-      err ? reject(err) : resolve(value);
-    };
-    const timer = setTimeout(() => finish(fail(lines("short.timedOut"), t("grok.timedOut"))), 30000);
-    const send = (id, method, params) => p.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
-    p.on("error", (e) => finish(e.code === "ENOENT" ? fail(lines("short.notInstalled"), t("error.notFound", { file })) : e));
-    p.stdin.on("error", () => {}); // process already exited; "exit" reports it
-    p.on("exit", (code) => finish(fail(lines("short.error"), t("grok.exited", { code }))));
-    p.stdout.on("data", (d) => {
-      rest += d;
-      let i;
-      while ((i = rest.indexOf("\n")) >= 0) {
-        let m;
-        try { m = JSON.parse(rest.slice(0, i)); } catch { m = null; }
-        rest = rest.slice(i + 1);
-        if (!m || m.id == null) continue;
-        if (m.error) return finish(fail(lines("short.error"), t("grok.error", { step: m.id === 1 ? "initialize" : method, text: m.error.message })));
-        if (m.id === 1) send(2, method, {});
-        else if (m.id === 2) finish(null, m.result);
-      }
-    });
-    send(1, "initialize", { protocolVersion: 1, clientCapabilities: {} });
-  });
+const GROK_PERIOD = { weekly: "week", week: "week", monthly: "month", month: "month", daily: "day", day: "day" };
+
+function grokUsage(file) {
+  return new Promise((resolve, reject) =>
+    execFile(file, ["usage", "--json"], { windowsHide: true, cwd: TEMP, timeout: 30000, maxBuffer: 8 << 20 }, (err, stdout, stderr) => {
+      if (err && err.code === "ENOENT") reject(fail(lines("short.notInstalled"), t("error.notFound", { file })));
+      else if (err && err.killed) reject(fail(lines("short.timedOut"), t("grok.timedOut")));
+      else if (err && !stdout) reject(fail(lines("short.error"), t("grok.error", { text: String(stderr || err.message).trim().slice(0, 300) })));
+      else resolve(String(stdout));
+    }));
 }
 
-const PERIOD = { WEEKLY: "week", MONTHLY: "month", DAILY: "day" };
-
-// creditUsagePercent is missing at the start of a period, while nothing has
-// been used yet. That is 0%, not an error: otherwise the key would keep the
-// previous period and show it as stale.
-function readGrok(r) {
-  const c = (r && r.config) || {};
-  const p = c.currentPeriod || {};
-  const end = p.end || c.billingPeriodEnd;
-  if (typeof c.creditUsagePercent !== "number" && !end) {
+function readGrok(output) {
+  const text = String(output || "");
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  let r;
+  try { r = JSON.parse(text.slice(start, end + 1)); } catch {
+    throw fail(lines("short.noData"), t("grok.noUsage", { text: text.trim().slice(0, 200) }));
+  }
+  if (r.status && r.status !== "ok") {
+    throw fail(lines("short.noData"), t("grok.noUsage", { text: JSON.stringify(r.partialFailure || r).slice(0, 200) }));
+  }
+  const reset = parseDate(r.resetsAt);
+  if (typeof r.usedPercent !== "number" && !reset) {
     throw fail(lines("short.noData"), t("grok.noUsage", { text: JSON.stringify(r).slice(0, 200) }));
   }
-  const kind = PERIOD[String(p.type || "").replace("USAGE_PERIOD_TYPE_", "")] || "period";
-  const fraction = typeof c.creditUsagePercent === "number" ? c.creditUsagePercent / 100 : 0;
-  return { windows: [{ kind, title: t("title." + kind), fraction, reset: parseDate(end) }], plan: (r && r.subscription_tier) || "" };
+  const kind = GROK_PERIOD[String(r.period || "").toLowerCase()] || "period";
+  const fraction = typeof r.usedPercent === "number" ? Math.min(1, Math.max(0, r.usedPercent / 100)) : 0;
+  return { windows: [{ kind, title: t("title." + kind), fraction, reset }], plan: r.plan || "" };
 }
 
 async function grok() {
   fs.mkdirSync(TEMP, { recursive: true });
-  return readGrok(await acp(program("grok", path.join(HOME, ".grok", "bin", "grok.exe")), "_x.ai/billing"));
+  return readGrok(await grokUsage(program("grok", path.join(HOME, ".grok", "bin", "grok.exe"))));
 }
 
 // agy itself starts "agy --bg-updater" every 15 minutes. agy spawns that

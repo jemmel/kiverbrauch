@@ -1,7 +1,7 @@
 {
   "UUID": "de.janemmel.kiverbrauch",
   "Name": "AI usage",
-  "Version": "1.0.0.0",
+  "Version": "1.0.1.0",
   "Author": "Jan",
   "Description": "Shows the logo and used limit of Claude, ChatGPT, Grok, and agy (Antigravity).",
   "Icon": "imgs/plugin",
